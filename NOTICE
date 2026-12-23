@@ -1,0 +1,9 @@
+GNN Domain Life Phenotype
+
+Copyright 2026 Daniel Ari Friedman / Active Inference Institute.
+Licensed under the Apache License 2.0.
+
+Ontology and terminology sources (HPO, DPO, HAO, PATO, uPheno, OBO, Phenopackets)
+retain their own attributions and licenses. The ant and bee entity-quality
+descriptions use local, taxon-scoped example identifiers. No raw participant-level
+records are included.
