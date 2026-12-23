@@ -227,8 +227,8 @@ deterministic witness declares its expected constraint outcome in source.
 
 ## Post3 joint modeling
 
-The [phenotype replay suite](../trait-suite/README.md) documents joint
-activation models, exact clique inference, approximate inference,
+The phenotype replay suite, which is not part of this repository, documents
+joint activation models, exact clique inference, approximate inference,
 conditional annotations and the full dependency ledger. The CLI can use
 the existing packet examples or accept v2 time-stamped events.
 
@@ -239,6 +239,6 @@ python3 -m phenotype.joint_factors execute graph.gnn.md graph.jl
 ```
 
 All default activation parameters are synthetic. The separate
-[empirical estimates](../empirical/README.md) describe recorded observations
-within named cohorts. An unrecorded trait carries no exclusion evidence.
+empirical estimates, which are not part of this repository, describe recorded
+observations within named cohorts. An unrecorded trait carries no exclusion evidence.
 Cross-ontology comparisons retain their predicates and source identities.
