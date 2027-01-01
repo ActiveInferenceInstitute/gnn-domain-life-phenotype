@@ -1,0 +1,69 @@
+name: Julia replay
+
+permissions:
+  contents: read
+
+# The optional Julia replay lane is gated by paths, a weekly schedule, and
+# manual dispatch so it does not run on every PR or main push. Path-filtered
+# workflows report no status when skipped; do not require this check in branch
+# protection. The standard-library check in ci.yml always runs.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.jl'
+      - '**/Project.toml'
+      - '**/Manifest.toml'
+      - 'run.sh'
+      - 'tests/test_gnn.py'
+      - '.github/workflows/julia-replay.yml'
+  pull_request:
+    paths:
+      - '**/*.jl'
+      - '**/Project.toml'
+      - '**/Manifest.toml'
+      - 'run.sh'
+      - 'tests/test_gnn.py'
+      - '.github/workflows/julia-replay.yml'
+  schedule:
+    # Weekly drift run catches Julia or manifest breakage path filters would miss.
+    - cron: "23 6 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  julia-replay:
+    name: julia replay (optional native lane)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Optional: the Julia-native field reconstruction test is skipped when
+    # Julia is absent, so this separate lane reports it without blocking the
+    # standard-library check.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+          python-version: "3.14"
+          enable-cache: true
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
+        with:
+          version: "1.13"
+      - name: Cache Julia depot
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.julia
+          key: julia-depot-${{ runner.os }}-${{ runner.arch }}-1.13-${{ hashFiles('phenotype/native/Project.toml', 'phenotype/native/Manifest.toml') }}
+          restore-keys: |
+            julia-depot-${{ runner.os }}-${{ runner.arch }}-1.13-
+      - name: Native binding replay
+        run: |
+          PYTHON="$(uv python find '3.14')"
+          julia --version
+          PYTHON="$PYTHON" sh run.sh check
